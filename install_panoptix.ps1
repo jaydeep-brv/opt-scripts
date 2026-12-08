@@ -1,4 +1,4 @@
-﻿# install_panoptix.ps1 — Idempotent Windows wrapper for Panoptix setup & verification.
+﻿# install_panoptix.ps1 — Idempotent Windows wrapper for Panoptix setup and verification.
 #
 # Downloads the remote Panoptix deployment and verification scripts into an
 # isolated temporary directory, executes them sequentially (fail-fast), and:
@@ -169,7 +169,7 @@ try {
     Write-Err $_.Exception.Message
     exit 1
 } finally {
-    # Wrapper-scoped cleanup: always remove our temp directory & downloaded scripts.
+    # Wrapper-scoped cleanup: always remove our temp directory and downloaded scripts.
     # Does NOT undo any machine changes made by deploy-panoptix.ps1 / deploy-heartbeat.ps1.
     if (Test-Path -LiteralPath $WorkDir) {
         Remove-Item -LiteralPath $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
