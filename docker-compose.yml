@@ -1,0 +1,37 @@
+services:
+  powershell-sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+
+    container_name: powershell-sandbox
+
+    working_dir: /home/sendbox
+
+    volumes:
+      - ./home/sendbox:/home/sendbox:rw
+
+    stdin_open: true
+    tty: true
+    init: true
+
+    # Security restrictions
+    user: sandbox
+    privileged: false
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    # Temporary writable locations
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+      - /run:rw,noexec,nosuid,size=16m
+
+    # No persistent container data
+    restart: "no"
