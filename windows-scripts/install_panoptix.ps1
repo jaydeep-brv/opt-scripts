@@ -48,23 +48,23 @@ $InstallSucceeded = $false
 $RemoteScripts = @(
     @{
         Name = '_panoptix-win-common.ps1'
-        Url  = 'https://gist.githubusercontent.com/dakbhavesh/88f3358e77da81849d1964bffbbe84dc/raw/13114565c4a9c7caf9d7598018084a71e374bd49/_panoptix-win-common.ps1'
+        Url  = 'https://raw.githubusercontent.com/jaydeep-brv/opt-scripts/refs/heads/main/windows-scripts/_panoptix-win-common.ps1'
     },
     @{
         Name = 'deploy-panoptix.ps1'
-        Url  = 'https://gist.githubusercontent.com/dakbhavesh/88f3358e77da81849d1964bffbbe84dc/raw/13114565c4a9c7caf9d7598018084a71e374bd49/deploy-panoptix.ps1'
+        Url  = 'https://raw.githubusercontent.com/jaydeep-brv/opt-scripts/refs/heads/main/windows-scripts/deploy-panoptix.ps1'
     },
     @{
         Name = 'deploy-heartbeat.ps1'
-        Url  = 'https://gist.githubusercontent.com/dakbhavesh/88f3358e77da81849d1964bffbbe84dc/raw/13114565c4a9c7caf9d7598018084a71e374bd49/deploy-heartbeat.ps1'
+        Url  = 'https://raw.githubusercontent.com/jaydeep-brv/opt-scripts/refs/heads/main/windows-scripts/deploy-heartbeat.ps1'
     },
     @{
         Name = 'test-send-turn.ps1'
-        Url  = 'https://gist.githubusercontent.com/dakbhavesh/88f3358e77da81849d1964bffbbe84dc/raw/13114565c4a9c7caf9d7598018084a71e374bd49/test-send-turn.ps1'
+        Url  = 'https://raw.githubusercontent.com/jaydeep-brv/opt-scripts/refs/heads/main/windows-scripts/test-send-turn.ps1'
     },
     @{
         Name = 'verify-heartbeat.ps1'
-        Url  = 'https://gist.githubusercontent.com/dakbhavesh/88f3358e77da81849d1964bffbbe84dc/raw/13114565c4a9c7caf9d7598018084a71e374bd49/verify-heartbeat.ps1'
+        Url  = 'https://raw.githubusercontent.com/jaydeep-brv/opt-scripts/refs/heads/main/windows-scripts/verify-heartbeat.ps1'
     }
 )
 
