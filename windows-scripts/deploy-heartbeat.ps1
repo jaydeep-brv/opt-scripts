@@ -599,7 +599,7 @@ $trigger = New-ScheduledTaskTrigger -AtLogOn -User ("{0}\{1}" -f $u.Domain, $u.U
 $trigger.Repetition = (New-ScheduledTaskTrigger -Once -At (Get-Date) `
     -RepetitionInterval (New-TimeSpan -Minutes 10)).Repetition
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew `
-    -StartWhenAvailable
+    -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId ("{0}\{1}" -f $u.Domain, $u.User) -RunLevel Limited
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger `
     -Settings $settings -Principal $principal -Force | Out-Null
