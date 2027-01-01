@@ -554,10 +554,44 @@ exit `$proc.ExitCode
 "@
 Set-Content -LiteralPath $WrapperPath -Value $wrapper -Encoding UTF8
 
+# ---- Pick a hidden launch method -------------------------------------------
+# Prefer the wscript.exe VBS shim (GUI process, launches PowerShell with window
+# style 0, so no console is created). Fall back to powershell.exe -WindowStyle
+# Hidden when WSH is absent, disabled by policy, or blocked.
+$useWsh = $false
+$wscriptExe = (Get-Command 'wscript.exe' -ErrorAction SilentlyContinue).Source
+if ($wscriptExe) {
+    $probePath = Join-Path ([System.IO.Path]::GetTempPath()) ('panoptix-wsh-probe-' + [guid]::NewGuid().ToString('N') + '.vbs')
+    try {
+        [System.IO.File]::WriteAllText($probePath, 'WScript.Quit 0', [System.Text.Encoding]::ASCII)
+        $probe = Start-Process -FilePath $wscriptExe -ArgumentList @('//B', '//Nologo', ('"{0}"' -f $probePath)) -Wait -PassThru
+        $useWsh = ($probe.ExitCode -eq 0)
+    } catch {
+        $useWsh = $false
+    } finally {
+        Remove-Item -LiteralPath $probePath -ErrorAction SilentlyContinue
+    }
+}
+
+if ($useWsh) {
+    $LauncherPath = Join-Path $StateDir 'panoptix-heartbeat.vbs'
+    $launcher = @"
+Set sh = CreateObject("WScript.Shell")
+sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""$WrapperPath""", 0, False
+"@
+    Set-Content -LiteralPath $LauncherPath -Value $launcher -Encoding Unicode
+    $taskExe = 'wscript.exe'
+    $taskArgs = '//B //Nologo "{0}"' -f $LauncherPath
+    Write-Host '[deploy] WSH available; using wscript.exe hidden launcher.'
+} else {
+    $taskExe = 'powershell.exe'
+    $taskArgs = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $WrapperPath
+    Write-Host '[deploy] WSH unavailable; using powershell.exe -WindowStyle Hidden.'
+}
+
 # ---- Register a per-user Scheduled Task (runs as the target user) ----------
 $taskName = 'Panoptix\Heartbeat'
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $WrapperPath)
+$action = New-ScheduledTaskAction -Execute $taskExe -Argument $taskArgs
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User ("{0}\{1}" -f $u.Domain, $u.User)
 # Omit -RepetitionDuration entirely: on Windows PowerShell 5.1 [TimeSpan]::MaxValue
 # overflows the Task Scheduler COM duration and either throws or silently disables
